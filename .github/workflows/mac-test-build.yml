@@ -2,8 +2,7 @@ name: Probe 5362 (fork only)
 
 # Throwaway: runs effectcraft-export's tests on Windows for storytold/effectcraft#5550. Never merged.
 on:
-  push:
-    branches: [ci-probe-5362-windows]
+  workflow_dispatch:
 
 permissions:
   contents: read
