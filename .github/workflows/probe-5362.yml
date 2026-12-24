@@ -1,0 +1,36 @@
+name: Probe 5362 (fork only)
+
+# Throwaway: runs effectcraft-export's tests on Windows for storytold/effectcraft#5550. Never merged.
+on:
+  push:
+    branches: [ci-probe-5362-windows]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: main, ref: cdb774333db59f4b123777afbeffd111f614af1b, run: 'cargo test --locked -p effectcraft-export --lib --no-fail-fast' }
+          - { name: fix, ref: f0c2267c28eabeadacaec7f757d9b5a0023ce086, run: 'cargo test --locked -p effectcraft-export --lib --no-fail-fast' }
+          - { name: fix without the separator, ref: f0c2267c28eabeadacaec7f757d9b5a0023ce086, run: 'sed -i "s/\.open(path\.join(\"\"))/.open(path)/" crates/export/src/out/storage.rs && git diff && cargo test --locked -p effectcraft-export --lib --no-fail-fast -- cleanup' }
+          - { name: clippy, ref: f0c2267c28eabeadacaec7f757d9b5a0023ce086, run: 'cargo clippy --locked -p effectcraft-export --all-targets -- -D warnings' }
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_NET_RETRY: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - run: git log -1 --oneline && rustup show && ${{ matrix.run }}
